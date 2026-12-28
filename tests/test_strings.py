@@ -49,7 +49,7 @@ def test_manifest_and_hacs_metadata_are_valid() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
 
     assert manifest["domain"] == "deerma_humidifier_jsq5"
-    assert manifest["version"] == "0.1.3"
+    assert manifest["version"] == "0.1.4"
     assert manifest["iot_class"] == "local_polling"
     assert "python-miio>=0.5.12" in manifest["requirements"]
     assert hacs["name"] == manifest["name"]
@@ -59,3 +59,5 @@ def test_readme_uses_correct_water_tank_semantics() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "Water Tank Removed" in readme
     assert "Water Tank Detected" not in readme
+    assert "Water Shortage" in readme
+    assert "binary sensor" not in readme.lower()

@@ -37,3 +37,12 @@ def test_invalid_or_non_finite_values_return_none() -> None:
     assert utils.as_native_number(True) is None
     assert utils.as_native_number(float("nan")) is None
     assert utils.as_native_number(float("inf")) is None
+
+
+def test_boolean_diagnostics_return_explicit_no_and_yes() -> None:
+    assert utils.as_yes_no(False) == "No"
+    assert utils.as_yes_no(0) == "No"
+    assert utils.as_yes_no(True) == "Yes"
+    assert utils.as_yes_no(1) == "Yes"
+    assert utils.as_yes_no(None) is None
+    assert utils.as_yes_no("unknown") is None

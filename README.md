@@ -18,8 +18,8 @@ A fully local Home Assistant custom integration for the **Mi Smart Antibacterial
 | Relative Humidity | Current room humidity (%) |
 | Temperature | Current temperature (°C) |
 | Device Fault | Diagnostic fault state |
-| Water Shortage Fault | Diagnostic binary sensor |
-| Water Tank Removed | Diagnostic binary sensor, on when the tank is removed |
+| Water Shortage | Diagnostic enum sensor: `No` / `Yes` (`Yes` means a shortage fault is active) |
+| Water Tank Removed | Diagnostic enum sensor: `No` / `Yes` (`Yes` means the tank is removed) |
 
 The Humidifier entity exposes the four device modes as **Low**, **Medium**, **High** and **Constant Humidity**, plus **Off**. Target humidity is adjustable from 40% to 80% in 1% steps. Changing the mode or target humidity while the device is off turns it on, matching the behavior of the original xiaomi_miot integration.
 
@@ -40,9 +40,9 @@ The Humidifier entity exposes the four device modes as **Low**, **Medium**, **Hi
 
 JSQ5 is configured in xiaomi_miot with a maximum of **four properties per MIoT request**. This integration preserves that model-specific constraint and reads the ten supported properties in three batches. The status polling interval is configurable from 5 to 120 seconds (default: 10 seconds).
 
-The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic binary sensors. The MIoT tank property is true when the tank is removed, so **Water Tank Removed** is off while the tank is installed and on after it is removed.
+The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic enum sensors with explicit **No** / **Yes** states. **Water Shortage** is Yes when the device reports a water-shortage fault. **Water Tank Removed** is Yes when the tank is removed. During upgrade, the integration removes the superseded binary-sensor registry entries; these two entities now belong to the `sensor` domain.
 
-The JSQ5 MIoT profile reports relative humidity as **uint8** (0–100%, step 1) and temperature as **int8** (−30 to 100 °C, step 1). Both readings are transmitted as whole numbers. The integration keeps integral readings as integers in Home Assistant states (for example, `45` rather than `45.0`) while preserving any genuinely fractional value if a future device response supplies one.
+The JSQ5 MIoT profile reports relative humidity as **uint8** (0–100%, step 1) and temperature as **int8** (−30 to 100 °C, step 1). Both readings are transmitted as whole numbers. The integration keeps integral readings as integers and explicitly sets display precision to zero for both sensors.
 
 The MIoT profile also defines two custom events (lack of water and bringing the tank) and several properties used by other humidifier models. Those are not represented as ordinary JSQ5 states and are not exposed as fake or unsupported controls. Event subscription is not part of this local polling integration.
 
