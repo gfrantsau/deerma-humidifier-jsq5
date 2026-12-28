@@ -21,7 +21,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             Jsq5WaterShortageFault(coordinator),
-            Jsq5WaterTankDetected(coordinator),
+            Jsq5WaterTankRemoved(coordinator),
         ]
     )
 
@@ -42,17 +42,19 @@ class Jsq5WaterShortageFault(Jsq5Entity, BinarySensorEntity):
         return bool(value) if value is not None else None
 
 
-class Jsq5WaterTankDetected(Jsq5Entity, BinarySensorEntity):
-    """Report whether the removable water tank is detected."""
+class Jsq5WaterTankRemoved(Jsq5Entity, BinarySensorEntity):
+    """Report whether the removable water tank is removed from the device."""
 
-    _attr_name = "Water Tank Detected"
-    _attr_icon = "mdi:water-check"
+    _attr_name = "Water Tank Removed"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_icon = "mdi:water-alert"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator) -> None:
+        # Keep the existing unique ID so entity registry entries and automations survive.
         Jsq5Entity.__init__(self, coordinator, "the_tank_filed")
 
     @property
     def is_on(self) -> bool | None:
-        value = self.coordinator.value("the_tank_filed")
+        value = self.coordinator.value("water_tank_removed")
         return bool(value) if value is not None else None
