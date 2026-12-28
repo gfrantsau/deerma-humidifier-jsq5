@@ -52,4 +52,4 @@ Enter the humidifier's local IP address, its 32-character hexadecimal MIoT token
 
 ## Development
 
-The repository includes protocol/specification tests, translation checks and a GitHub Actions CI workflow.
+The repository includes protocol/specification tests for MIoT batching, writes, read-only properties and transport failures, translation checks and a GitHub Actions CI workflow.
