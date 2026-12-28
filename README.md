@@ -1,10 +1,10 @@
 # Deerma Humidifier JSQ5 Local
 
-A fully local Home Assistant custom integration for the **Mi Smart Antibacterial Humidifier** (\`deerma.humidifier.jsq5\`). It connects directly to the humidifier over the local network using its IP address and Xiaomi 32-character MIoT token. Xiaomi Cloud is not used.
+A fully local Home Assistant custom integration for the **Mi Smart Antibacterial Humidifier** (**deerma.humidifier.jsq5**). It connects directly to the humidifier over the local network using its IP address and Xiaomi 32-character MIoT token. Xiaomi Cloud is not used.
 
 ## Supported device
 
-- Model: \`deerma.humidifier.jsq5\`
+- Model: **deerma.humidifier.jsq5**
 - Product: Mi Smart Antibacterial Humidifier
 - Protocol: local MIoT over MiIO
 
@@ -21,7 +21,7 @@ A fully local Home Assistant custom integration for the **Mi Smart Antibacterial
 | Water Shortage Fault | Diagnostic binary sensor |
 | Water Tank Detected | Diagnostic binary sensor, on when the tank is detected |
 
-The Humidifier entity exposes the four device modes as **Low**, **Medium**, **High** and **Constant Humidity**, plus **Off**. Target humidity is adjustable from 40% to 80% in 1% steps. Changing the mode or target humidity while the device is off turns it on, matching the behavior of the original \`xiaomi_miot\` integration.
+The Humidifier entity exposes the four device modes as **Low**, **Medium**, **High** and **Constant Humidity**, plus **Off**. Target humidity is adjustable from 40% to 80% in 1% steps. Changing the mode or target humidity while the device is off turns it on, matching the behavior of the original xiaomi_miot integration.
 
 ## Device mapping
 
@@ -38,7 +38,7 @@ The Humidifier entity exposes the four device modes as **Low**, **Medium**, **Hi
 | Water shortage fault | SIID 7 / PIID 1 | Read |
 | Water tank detected | SIID 7 / PIID 2 | Read |
 
-JSQ5 is configured in \`xiaomi_miot\` with a maximum of **four properties per MIoT request**. This integration preserves that model-specific constraint and reads the ten supported properties in three batches. The status polling interval is configurable from 5 to 120 seconds (default: 10 seconds).
+JSQ5 is configured in xiaomi_miot with a maximum of **four properties per MIoT request**. This integration preserves that model-specific constraint and reads the ten supported properties in three batches. The status polling interval is configurable from 5 to 120 seconds (default: 10 seconds).
 
 The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic binary sensors.
 
@@ -46,7 +46,7 @@ The MIoT profile also defines two custom events (lack of water and bringing the 
 
 ## Installation
 
-Copy \`custom_components/deerma_humidifier_jsq5\` into the Home Assistant \`config/custom_components\` directory, restart Home Assistant, then add **Deerma Humidifier JSQ5 Local** from Settings → Devices & services.
+Copy the **custom_components/deerma_humidifier_jsq5** directory into the Home Assistant **config/custom_components** directory, restart Home Assistant, then add **Deerma Humidifier JSQ5 Local** from Settings → Devices & services.
 
 Enter the humidifier's local IP address, its 32-character hexadecimal MIoT token and the polling interval. The polling interval can later be changed from the integration's options (gear icon).
 
