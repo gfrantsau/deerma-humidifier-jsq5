@@ -19,7 +19,7 @@ A fully local Home Assistant custom integration for the **Mi Smart Antibacterial
 | Temperature | Current temperature (°C) |
 | Device Fault | Diagnostic fault state |
 | Water Shortage Fault | Diagnostic binary sensor |
-| Water Tank Detected | Diagnostic binary sensor, on when the tank is detected |
+| Water Tank Removed | Diagnostic binary sensor, on when the tank is removed |
 
 The Humidifier entity exposes the four device modes as **Low**, **Medium**, **High** and **Constant Humidity**, plus **Off**. Target humidity is adjustable from 40% to 80% in 1% steps. Changing the mode or target humidity while the device is off turns it on, matching the behavior of the original xiaomi_miot integration.
 
@@ -36,11 +36,13 @@ The Humidifier entity exposes the four device modes as **Low**, **Medium**, **Hi
 | Notification sound | SIID 5 / PIID 1 | Read / write |
 | Indicator light | SIID 6 / PIID 1 | Read / write |
 | Water shortage fault | SIID 7 / PIID 1 | Read |
-| Water tank detected | SIID 7 / PIID 2 | Read |
+| Water tank removed | SIID 7 / PIID 2 | Read |
 
 JSQ5 is configured in xiaomi_miot with a maximum of **four properties per MIoT request**. This integration preserves that model-specific constraint and reads the ten supported properties in three batches. The status polling interval is configurable from 5 to 120 seconds (default: 10 seconds).
 
-The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic binary sensors.
+The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic binary sensors. The MIoT tank property is true when the tank is removed, so **Water Tank Removed** is off while the tank is installed and on after it is removed.
+
+The JSQ5 MIoT profile reports relative humidity as **uint8** (0–100%, step 1) and temperature as **int8** (−30 to 100 °C, step 1). Both readings are transmitted as whole numbers; the integration preserves the received values and does not invent decimal precision.
 
 The MIoT profile also defines two custom events (lack of water and bringing the tank) and several properties used by other humidifier models. Those are not represented as ordinary JSQ5 states and are not exposed as fake or unsupported controls. Event subscription is not part of this local polling integration.
 
