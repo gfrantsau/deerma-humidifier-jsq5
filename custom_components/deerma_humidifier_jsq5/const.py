@@ -19,5 +19,5 @@ MODES = {
 DEVICE_FAULTS = {
     0: "No Faults",
     1: "Insufficient Water",
-    2: "Water Tank Not Installed",
+    2: "Water Separation",
 }

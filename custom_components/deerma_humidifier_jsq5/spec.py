@@ -16,13 +16,6 @@ class MiotPropertySpec:
         return f"{self.siid}-{self.piid}"
 
 
-@dataclass(frozen=True, slots=True)
-class MiotActionSpec:
-    key: str
-    siid: int
-    aiid: int
-
-
 PROPERTY_SPECS: Final = {
     "power": MiotPropertySpec("power", 2, 1),
     "fault": MiotPropertySpec("fault", 2, 2, writable=False),
@@ -57,6 +50,3 @@ POLL_PROPERTIES: Final = (
     "water_shortage_fault",
     "the_tank_filed",
 )
-
-# JSQ5 has no actions in its published MIoT device profile.
-ACTION_SPECS: Final = {}

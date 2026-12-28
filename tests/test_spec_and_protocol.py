@@ -82,6 +82,7 @@ def test_jsq5_mapping_contains_only_the_supported_properties() -> None:
         2,
     )
     assert "overwet_protect" not in properties
+    assert not hasattr(spec_module, "ACTION_SPECS")
 
 
 def test_jsq5_polling_respects_four_property_limit() -> None:

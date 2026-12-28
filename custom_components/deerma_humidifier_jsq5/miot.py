@@ -8,7 +8,6 @@ from miio import Device
 from miio.exceptions import DeviceException
 
 from .spec import (
-    ACTION_SPECS,
     MAX_PROPERTIES_PER_REQUEST,
     PROPERTY_SPECS,
     MiotPropertySpec,
@@ -77,7 +76,7 @@ class Jsq5MiotClient:
     ) -> dict[str, Any]:
         try:
             return self._read_once(specs)
-        except Exception as err:
+        except (DeviceException, OSError, TimeoutError) as err:
             if len(specs) == 1:
                 _LOGGER.debug(
                     "Skipping unreadable JSQ5 property %s: %s",

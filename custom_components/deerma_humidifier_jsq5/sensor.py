@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from typing import ClassVar
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfTemperature
+from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -73,8 +75,8 @@ class Jsq5DeviceFault(Jsq5Entity, SensorEntity):
 
     _attr_name = "Device Fault"
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = [*DEVICE_FAULTS.values(), "Unknown"]
-    _attr_entity_category = "diagnostic"
+    _attr_options: ClassVar[list[str]] = [*DEVICE_FAULTS.values(), "Unknown"]
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator) -> None:
         Jsq5Entity.__init__(self, coordinator, "fault")
