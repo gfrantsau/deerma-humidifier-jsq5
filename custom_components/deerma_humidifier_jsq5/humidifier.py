@@ -29,10 +29,7 @@ class Jsq5Humidifier(Jsq5Entity, HumidifierEntity):
     _attr_name = "Humidifier"
     _attr_icon = "mdi:air-humidifier"
     _attr_device_class = HumidifierDeviceClass.HUMIDIFIER
-    _attr_supported_features = (
-        HumidifierEntityFeature.MODES
-        | HumidifierEntityFeature.TARGET_HUMIDITY
-    )
+    _attr_supported_features = HumidifierEntityFeature.MODES
     _attr_available_modes: ClassVar[list[str]] = [MODE_OFF, *MODES]
     _attr_min_humidity = 40
     _attr_max_humidity = 80
