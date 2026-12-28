@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DEVICE_FAULTS
 from .entity import Jsq5Entity
+from .utils import as_native_number
 
 
 async def async_setup_entry(
@@ -42,12 +43,8 @@ class Jsq5RelativeHumidity(Jsq5Entity, SensorEntity):
         Jsq5Entity.__init__(self, coordinator, "relative_humidity")
 
     @property
-    def native_value(self) -> float | None:
-        value = self.coordinator.value("relative_humidity")
-        try:
-            return float(value) if value is not None else None
-        except (TypeError, ValueError):
-            return None
+    def native_value(self) -> int | float | None:
+        return as_native_number(self.coordinator.value("relative_humidity"))
 
 
 class Jsq5Temperature(Jsq5Entity, SensorEntity):
@@ -62,12 +59,8 @@ class Jsq5Temperature(Jsq5Entity, SensorEntity):
         Jsq5Entity.__init__(self, coordinator, "temperature")
 
     @property
-    def native_value(self) -> float | None:
-        value = self.coordinator.value("temperature")
-        try:
-            return float(value) if value is not None else None
-        except (TypeError, ValueError):
-            return None
+    def native_value(self) -> int | float | None:
+        return as_native_number(self.coordinator.value("temperature"))
 
 
 class Jsq5DeviceFault(Jsq5Entity, SensorEntity):

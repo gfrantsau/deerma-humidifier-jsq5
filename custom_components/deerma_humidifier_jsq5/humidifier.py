@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import MODE_OFF, MODES
 from .entity import Jsq5Entity
+from .utils import as_native_number
 
 
 async def async_setup_entry(
@@ -62,12 +63,8 @@ class Jsq5Humidifier(Jsq5Entity, HumidifierEntity):
             return None
 
     @property
-    def current_humidity(self) -> float | None:
-        value = self.coordinator.value("relative_humidity")
-        try:
-            return float(value) if value is not None else None
-        except (TypeError, ValueError):
-            return None
+    def current_humidity(self) -> int | float | None:
+        return as_native_number(self.coordinator.value("relative_humidity"))
 
     async def async_turn_on(self, **kwargs) -> None:
         await self.coordinator.async_set_property("power", True)

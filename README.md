@@ -42,7 +42,7 @@ JSQ5 is configured in xiaomi_miot with a maximum of **four properties per MIoT r
 
 The device fault sensor reports **No Faults**, **Insufficient Water** or **Water Separation**. The two read-only custom properties are exposed as diagnostic binary sensors. The MIoT tank property is true when the tank is removed, so **Water Tank Removed** is off while the tank is installed and on after it is removed.
 
-The JSQ5 MIoT profile reports relative humidity as **uint8** (0–100%, step 1) and temperature as **int8** (−30 to 100 °C, step 1). Both readings are transmitted as whole numbers; the integration preserves the received values and does not invent decimal precision.
+The JSQ5 MIoT profile reports relative humidity as **uint8** (0–100%, step 1) and temperature as **int8** (−30 to 100 °C, step 1). Both readings are transmitted as whole numbers. The integration keeps integral readings as integers in Home Assistant states (for example, `45` rather than `45.0`) while preserving any genuinely fractional value if a future device response supplies one.
 
 The MIoT profile also defines two custom events (lack of water and bringing the tank) and several properties used by other humidifier models. Those are not represented as ordinary JSQ5 states and are not exposed as fake or unsupported controls. Event subscription is not part of this local polling integration.
 

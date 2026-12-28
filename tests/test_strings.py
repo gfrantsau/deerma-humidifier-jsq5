@@ -49,7 +49,7 @@ def test_manifest_and_hacs_metadata_are_valid() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
 
     assert manifest["domain"] == "deerma_humidifier_jsq5"
-    assert manifest["version"] == "0.1.2"
+    assert manifest["version"] == "0.1.3"
     assert manifest["iot_class"] == "local_polling"
     assert "python-miio>=0.5.12" in manifest["requirements"]
     assert hacs["name"] == manifest["name"]
