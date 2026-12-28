@@ -82,10 +82,11 @@ def test_jsq5_mapping_contains_only_the_supported_properties() -> None:
         properties["water_shortage_fault"].siid,
         properties["water_shortage_fault"].piid,
     ) == (7, 1)
-    assert (properties["the_tank_filed"].siid, properties["the_tank_filed"].piid) == (
-        7,
-        2,
-    )
+    assert (
+        properties["water_tank_removed"].siid,
+        properties["water_tank_removed"].piid,
+    ) == (7, 2)
+    assert "the_tank_filed" not in properties
     assert "overwet_protect" not in properties
     assert not hasattr(spec_module, "ACTION_SPECS")
 
