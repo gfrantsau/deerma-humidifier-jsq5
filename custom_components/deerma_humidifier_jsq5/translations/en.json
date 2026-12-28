@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Deerma JSQ5 Humidifier",
+        "description": "Set up a local connection to your humidifier using its IP address and Xiaomi MIoT token.",
+        "data": {
+          "host": "IP address",
+          "token": "MIoT token",
+          "poll_interval": "Status polling interval (seconds)"
+        },
+        "data_description": {
+          "host": "The humidifier's local IP address on your home network.",
+          "token": "The 32-character hexadecimal Xiaomi MIoT token for this device.",
+          "poll_interval": "How often Home Assistant reads the humidifier state. A shorter interval updates the state more frequently but increases local network traffic."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the humidifier. Check the IP address, token, and network connection.",
+      "invalid_token": "Enter a valid 32-character hexadecimal MIoT token.",
+      "wrong_model": "The device at this address is not a Deerma JSQ5 humidifier."
+    },
+    "abort": {
+      "already_configured": "This humidifier is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Status polling",
+        "description": "Change how often Home Assistant reads the humidifier state. The integration reloads automatically after you save.",
+        "data": {
+          "poll_interval": "Status polling interval (seconds)"
+        },
+        "data_description": {
+          "poll_interval": "Choose a value from 5 to 120 seconds. Shorter intervals provide more frequent updates but increase local network traffic."
+        }
+      }
+    }
+  }
+}
