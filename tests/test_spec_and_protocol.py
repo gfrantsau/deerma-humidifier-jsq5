@@ -33,7 +33,12 @@ class FakeDeviceException(Exception):
     pass
 
 
+class FakeDeviceError(Exception):
+    pass
+
+
 fake_exceptions.DeviceException = FakeDeviceException
+fake_exceptions.DeviceError = FakeDeviceError
 sys.modules.setdefault("miio", fake_miio)
 sys.modules.setdefault("miio.exceptions", fake_exceptions)
 
@@ -118,11 +123,13 @@ def test_reads_are_split_into_three_bounded_batches() -> None:
     assert all(call[0] == "get_properties" for call in device.calls)
 
 
-def test_failed_batch_falls_back_to_individual_reads() -> None:
+def test_device_rejection_falls_back_to_individual_reads() -> None:
     class BatchLimitedDevice:
         def send(self, command, parameters):
             if len(parameters) > 1:
-                raise FakeDeviceException("batch rejected")
+                raise FakeDeviceError(
+                    {"code": -1, "message": "batch rejected"}
+                )
             item = parameters[0]
             return {
                 "result": [
@@ -139,6 +146,28 @@ def test_failed_batch_falls_back_to_individual_reads() -> None:
     values = client.read(("power", "fault"))
 
     assert values == {"power": 1, "fault": 2}
+
+
+def test_transport_failure_does_not_trigger_property_fallback() -> None:
+    class OfflineDevice:
+        def __init__(self):
+            self.calls = 0
+
+        def send(self, command, parameters):
+            self.calls += 1
+            raise FakeDeviceException("device is offline")
+
+    device = OfflineDevice()
+    client = _client(device)
+
+    try:
+        client.read(("power", "fault"))
+    except FakeDeviceException:
+        pass
+    else:
+        raise AssertionError("Expected the transport failure to propagate")
+
+    assert device.calls == 1
 
 
 def test_property_write_uses_exact_miot_identifiers() -> None:

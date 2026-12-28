@@ -5,7 +5,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from miio import Device
-from miio.exceptions import DeviceException
+from miio.exceptions import DeviceError, DeviceException
 
 from .spec import (
     MAX_PROPERTIES_PER_REQUEST,
@@ -59,7 +59,18 @@ class Jsq5MiotClient:
         by_did = {spec.did: spec.key for spec in specs}
         result: dict[str, Any] = {}
         for item in items:
-            if item.get("code") not in SUCCESS_CODES or "value" not in item:
+            code = item.get("code")
+            if code is not None and code not in SUCCESS_CODES:
+                raise DeviceError(
+                    {
+                        "code": code,
+                        "message": (
+                            "MIoT property read rejected: "
+                            f"SIID {item.get('siid')} / PIID {item.get('piid')}"
+                        ),
+                    }
+                )
+            if "value" not in item:
                 continue
             key = by_iid.get((item.get("siid"), item.get("piid")))
             if key is None:
@@ -76,17 +87,17 @@ class Jsq5MiotClient:
     ) -> dict[str, Any]:
         try:
             return self._read_once(specs)
-        except (DeviceException, OSError, TimeoutError) as err:
+        except DeviceError as err:
             if len(specs) == 1:
                 _LOGGER.debug(
-                    "Skipping unreadable JSQ5 property %s: %s",
+                    "Skipping unsupported JSQ5 property %s: %s",
                     specs[0].key,
                     err,
                 )
                 return {}
 
             _LOGGER.debug(
-                "JSQ5 batch read failed for %s; splitting request: %s",
+                "JSQ5 batch rejected for %s; splitting request: %s",
                 [spec.key for spec in specs],
                 err,
             )
