@@ -30,8 +30,9 @@ PROPERTY_SPECS: Final = {
     "water_shortage_fault": MiotPropertySpec(
         "water_shortage_fault", 7, 1, writable=False
     ),
-    "the_tank_filed": MiotPropertySpec(
-        "the_tank_filed", 7, 2, writable=False
+    # The MIoT profile calls this "the_tank_filed"; it is true when the tank is removed.
+    "water_tank_removed": MiotPropertySpec(
+        "water_tank_removed", 7, 2, writable=False
     ),
 }
 
@@ -48,5 +49,5 @@ POLL_PROPERTIES: Final = (
     "alarm",
     "indicator_light",
     "water_shortage_fault",
-    "the_tank_filed",
+    "water_tank_removed",
 )
