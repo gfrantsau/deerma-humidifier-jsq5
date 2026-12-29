@@ -72,6 +72,11 @@ class Jsq5Humidifier(Jsq5Entity, HumidifierEntity):
     async def async_turn_off(self, **kwargs) -> None:
         await self.coordinator.async_set_property("power", False)
 
+    async def _async_ensure_powered(self) -> None:
+        """Power on separately because JSQ5 rejects combined power writes."""
+        if not self.is_on:
+            await self.coordinator.async_set_property("power", True)
+
     async def async_set_mode(self, mode: str) -> None:
         if mode == MODE_OFF:
             await self.async_turn_off()
@@ -79,10 +84,8 @@ class Jsq5Humidifier(Jsq5Entity, HumidifierEntity):
         if mode not in MODES:
             raise ValueError(f"Unsupported JSQ5 mode: {mode}")
 
-        values = {"fan_level": MODES[mode]}
-        if not self.is_on:
-            values["power"] = True
-        await self.coordinator.async_set_properties(values)
+        await self._async_ensure_powered()
+        await self.coordinator.async_set_property("fan_level", MODES[mode])
 
     async def async_set_humidity(self, humidity: int) -> None:
         try:
@@ -91,7 +94,5 @@ class Jsq5Humidifier(Jsq5Entity, HumidifierEntity):
             raise ValueError("Target humidity must be a number") from err
 
         target = max(self._attr_min_humidity, min(self._attr_max_humidity, target))
-        values = {"target_humidity": target}
-        if not self.is_on:
-            values["power"] = True
-        await self.coordinator.async_set_properties(values)
+        await self._async_ensure_powered()
+        await self.coordinator.async_set_property("target_humidity", target)
