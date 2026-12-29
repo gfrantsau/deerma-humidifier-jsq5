@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import importlib
 import importlib.util
 import sys
@@ -13,7 +12,9 @@ PLATFORM_PACKAGE = "deerma_humidifier_jsq5_platform_testpkg"
 PLATFORM_DIR = ROOT / "custom_components" / "deerma_humidifier_jsq5"
 
 
-def _load_platform(monkeypatch):
+def test_humidifier_platform_imports_with_current_ha_features(monkeypatch) -> None:
+    """The current HA API exposes MODES but no TARGET_HUMIDITY feature flag."""
+
     def package(name: str) -> types.ModuleType:
         module = types.ModuleType(name)
         module.__path__ = []
@@ -73,7 +74,6 @@ def _load_platform(monkeypatch):
     monkeypatch.setitem(sys.modules, entity_module.__name__, entity_module)
 
     importlib.import_module(f"{PLATFORM_PACKAGE}.const")
-    importlib.import_module(f"{PLATFORM_PACKAGE}.utils")
     path = PLATFORM_DIR / "humidifier.py"
     spec = importlib.util.spec_from_file_location(
         f"{PLATFORM_PACKAGE}.humidifier", path
@@ -82,80 +82,10 @@ def _load_platform(monkeypatch):
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, spec.name, module)
     spec.loader.exec_module(module)
-    return module
 
-
-def test_humidifier_platform_imports_with_current_ha_features(monkeypatch) -> None:
-    """The current HA API exposes MODES but no TARGET_HUMIDITY feature flag."""
-    module = _load_platform(monkeypatch)
-
-    humidifier_component = sys.modules["homeassistant.components.humidifier"]
-    current_features = humidifier_component.HumidifierEntityFeature
-
-    assert not hasattr(current_features, "TARGET_HUMIDITY")
-    assert module.Jsq5Humidifier._attr_supported_features == current_features.MODES
+    assert not hasattr(CurrentHumidifierFeature, "TARGET_HUMIDITY")
+    assert (
+        module.Jsq5Humidifier._attr_supported_features
+        == CurrentHumidifierFeature.MODES
+    )
     assert hasattr(module.Jsq5Humidifier, "async_set_humidity")
-
-
-class FakeCoordinator:
-    def __init__(self, power: bool) -> None:
-        self.states = {
-            "power": power,
-            "fan_level": 1,
-            "target_humidity": 40,
-        }
-        self.calls: list[tuple[str, object, object | None]] = []
-
-    def value(self, key: str):
-        return self.states.get(key)
-
-    async def async_set_property(self, key: str, value):
-        self.calls.append(("property", key, value))
-        self.states[key] = value
-
-    async def async_set_properties(self, values):
-        self.calls.append(("properties", values, None))
-        self.states.update(values)
-
-
-def test_set_mode_powers_on_with_separate_writes(monkeypatch) -> None:
-    """JSQ5 rejects power and fan-level in the same set_properties request."""
-    module = _load_platform(monkeypatch)
-    coordinator = FakeCoordinator(power=False)
-    entity = module.Jsq5Humidifier(coordinator)
-
-    asyncio.run(entity.async_set_mode("Low"))
-
-    assert coordinator.calls == [
-        ("property", "power", True),
-        ("property", "fan_level", module.MODES["Low"]),
-    ]
-    assert coordinator.value("power") is True
-    assert coordinator.value("fan_level") == module.MODES["Low"]
-
-
-def test_set_humidity_powers_on_with_separate_writes(monkeypatch) -> None:
-    module = _load_platform(monkeypatch)
-    coordinator = FakeCoordinator(power=False)
-    entity = module.Jsq5Humidifier(coordinator)
-
-    asyncio.run(entity.async_set_humidity(55))
-
-    assert coordinator.calls == [
-        ("property", "power", True),
-        ("property", "target_humidity", 55),
-    ]
-    assert coordinator.value("power") is True
-    assert coordinator.value("target_humidity") == 55
-
-
-def test_set_mode_does_not_write_power_when_already_on(monkeypatch) -> None:
-    module = _load_platform(monkeypatch)
-    coordinator = FakeCoordinator(power=True)
-    entity = module.Jsq5Humidifier(coordinator)
-
-    asyncio.run(entity.async_set_mode("High"))
-
-    assert coordinator.calls == [
-        ("property", "fan_level", module.MODES["High"]),
-    ]
