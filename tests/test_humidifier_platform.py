@@ -1,13 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 import importlib
 import importlib.util
 import sys
 import types
 from enum import IntFlag, StrEnum
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PLATFORM_PACKAGE = "deerma_humidifier_jsq5_platform_testpkg"
@@ -119,14 +118,13 @@ class FakeCoordinator:
         self.states.update(values)
 
 
-@pytest.mark.asyncio
-async def test_set_mode_powers_on_with_separate_writes(monkeypatch) -> None:
+def test_set_mode_powers_on_with_separate_writes(monkeypatch) -> None:
     """JSQ5 rejects power and fan-level in the same set_properties request."""
     module = _load_platform(monkeypatch)
     coordinator = FakeCoordinator(power=False)
     entity = module.Jsq5Humidifier(coordinator)
 
-    await entity.async_set_mode("Low")
+    asyncio.run(entity.async_set_mode("Low"))
 
     assert coordinator.calls == [
         ("property", "power", True),
@@ -136,13 +134,12 @@ async def test_set_mode_powers_on_with_separate_writes(monkeypatch) -> None:
     assert coordinator.value("fan_level") == module.MODES["Low"]
 
 
-@pytest.mark.asyncio
-async def test_set_humidity_powers_on_with_separate_writes(monkeypatch) -> None:
+def test_set_humidity_powers_on_with_separate_writes(monkeypatch) -> None:
     module = _load_platform(monkeypatch)
     coordinator = FakeCoordinator(power=False)
     entity = module.Jsq5Humidifier(coordinator)
 
-    await entity.async_set_humidity(55)
+    asyncio.run(entity.async_set_humidity(55))
 
     assert coordinator.calls == [
         ("property", "power", True),
@@ -152,13 +149,12 @@ async def test_set_humidity_powers_on_with_separate_writes(monkeypatch) -> None:
     assert coordinator.value("target_humidity") == 55
 
 
-@pytest.mark.asyncio
-async def test_set_mode_does_not_write_power_when_already_on(monkeypatch) -> None:
+def test_set_mode_does_not_write_power_when_already_on(monkeypatch) -> None:
     module = _load_platform(monkeypatch)
     coordinator = FakeCoordinator(power=True)
     entity = module.Jsq5Humidifier(coordinator)
 
-    await entity.async_set_mode("High")
+    asyncio.run(entity.async_set_mode("High"))
 
     assert coordinator.calls == [
         ("property", "fan_level", module.MODES["High"]),
